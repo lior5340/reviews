@@ -72,7 +72,7 @@
         var none = x.price === 0 && !x.img;
         var ph = el('div', 'height:140px;border-radius:8px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;margin-bottom:8px' + (none ? ';background:' + BG + ';border:1.5px dashed #c9d6e3' : ''));
         if (x.img) { var im = el('img', 'width:100%;height:140px;object-fit:contain'); im.src = x.img; im.alt = x.name; im.loading = 'lazy'; ph.appendChild(im); }
-        else if (none) { var ic = el('span', 'width:46px;height:46px;border-radius:50%;border:2px solid #9fb1c7;position:relative;display:block'); ic.appendChild(el('span', 'position:absolute;left:50%;top:50%;width:2px;height:40px;background:#9fb1c7;transform:translate(-50%,-50%) rotate(45deg)')); ph.appendChild(ic); ph.appendChild(el('span', 'font-size:13px;color:#5b6b80;margin-top:8px', 'בלי תוספת')); }
+        else if (none) { var ic = el('span', 'width:46px;height:46px;border-radius:50%;border:2px solid #9fb1c7;position:relative;display:block'); ic.appendChild(el('span', 'position:absolute;left:50%;top:50%;width:2px;height:40px;background:#9fb1c7;transform:translate(-50%,-50%) rotate(45deg)')); ph.appendChild(ic); }
         else { ph.appendChild(el('span', 'font-size:15px;font-weight:600;color:' + NAVY + ';padding:0 10px;text-align:center', x.name)); }
         card.appendChild(ph);
         card.appendChild(el('div', 'font-size:14px;font-weight:600;line-height:1.35;min-height:38px', x.name));
