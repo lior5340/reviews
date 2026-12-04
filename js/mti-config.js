@@ -26,8 +26,11 @@
     function setVal(st, v) { st.s.value = v; if (window.jQuery) { window.jQuery(st.s).trigger('change'); } else { st.s.dispatchEvent(new Event('change', { bubbles: true })); } }
     steps.forEach(function (st, i) { var hasNone = st.opts.some(function (x) { return x.name.indexOf('ללא') === 0; }); if (!hasNone && i) { st.parent = steps[i - 1]; } });
     function shown(st) { if (!st.parent) { return true; } var pv = st.parent.s.value; var pc = null; st.parent.opts.forEach(function (x) { if (x.o.value === pv) { pc = x; } }); return !!(pc && pc.price); }
-    function syncDeps() { steps.forEach(function (st) { if (!st.parent) { return; } if (shown(st)) { if (!st.s.value && st.opts.length) { setVal(st, st.opts[0].o.value); } } else if (st.s.value) { setVal(st, ''); } }); }
-    function vis() { return steps.filter(function (st) { return !st.parent; }); }
+    function syncDeps() { if (CON && jacOn() && CON.s.value) { setVal(CON, ''); } steps.forEach(function (st) { if (!st.parent) { return; } if (shown(st)) { if (!st.s.value && st.opts.length) { setVal(st, st.opts[0].o.value); } } else if (st.s.value) { setVal(st, ''); } }); }
+    var JAC = null, CON = null;
+    steps.forEach(function (st) { if (st.title.indexOf('ג\'קוזי') === 0) { JAC = st; } if (st.title.indexOf('קונסטרוקציה') === 0) { CON = st; } });
+    function jacOn() { if (!JAC) { return false; } var v = JAC.s.value; var on = false; JAC.opts.forEach(function (x) { if (x.o.value === v && x.price) { on = true; } }); return on; }
+    function vis() { return steps.filter(function (st) { return !st.parent && !(st === CON && jacOn()); }); }
     wrap.style.display = 'none';
     steps.forEach(function (st) { var d = document.getElementById('property_image_' + st.box.getAttribute('data-property-id')); if (d) { d.style.display = 'none'; d.setAttribute('data-eb-hide', '1'); } });
 
