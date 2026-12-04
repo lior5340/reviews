@@ -63,25 +63,36 @@
       var st = steps[cur];
       body.appendChild(el('div', 'font-size:13px;color:' + BLUE, 'שלב ' + (cur + 1) + ' מתוך ' + steps.length));
       body.appendChild(el('div', 'font-size:19px;font-weight:700;margin:2px 0 12px', st.title));
-      var grid = el('div', 'display:flex;flex-wrap:wrap;margin:0 -5px');
       var c = chosen(st);
+      var pills = el('div', 'display:flex;flex-direction:column;margin-bottom:6px');
+      var grid = el('div', 'display:flex;flex-wrap:wrap;margin:0 -5px');
       st.opts.forEach(function (x) {
         var sel = c ? c === x : x.price === 0;
+        if (!x.img) {
+          var p = el('button', 'display:flex;align-items:center;width:100%;margin:0 0 8px;background:#fff;border:' + (sel ? '1.5px solid ' + NAVY : '1px solid ' + BD) + ';border-radius:12px;padding:12px 14px;cursor:pointer;font:inherit;color:' + NAVY + ';text-align:right;box-shadow:' + (sel ? '0 3px 10px #0a25401a' : 'none'));
+          p.type = 'button';
+          var dot = el('span', 'flex:none;width:24px;height:24px;border-radius:50%;margin-left:12px;display:flex;align-items:center;justify-content:center;font-size:13px;color:#fff;' + (sel ? 'background:' + NAVY + ';border:2px solid ' + NAVY : 'border:2px dashed #a9d8ea;background:#fff'), sel ? '✓' : '');
+          p.appendChild(dot);
+          p.appendChild(el('span', 'flex:1;font-size:15px;font-weight:' + (sel ? '700' : '500'), x.name));
+          p.appendChild(el('span', 'flex:none;font-size:15px;font-weight:700;margin-right:10px;color:' + (x.price ? BLUE : '#7a8aa0'), x.price ? '+ ' + money(x.price) : 'ללא תוספת'));
+          p.addEventListener('click', function () { pick(st, x); });
+          pills.appendChild(p);
+          return;
+        }
         var card = el('button', 'flex:1 1 140px;max-width:220px;margin:5px;background:#fff;border:' + (sel ? '2px solid ' + NAVY : '1px solid ' + BD) + ';border-radius:12px;padding:8px 8px 10px;cursor:pointer;font:inherit;color:' + NAVY + ';text-align:center;position:relative;box-shadow:' + (sel ? '0 4px 14px #0a254022' : 'none'));
         card.type = 'button';
-        var none = x.price === 0 && !x.img;
-        var ph = el('div', 'height:140px;border-radius:8px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;margin-bottom:8px' + (none ? ';background:' + BG + ';border:1.5px dashed #c9d6e3' : ''));
-        if (x.img) { var im = el('img', 'width:100%;height:140px;object-fit:contain'); im.src = x.img; im.alt = x.name; im.loading = 'lazy'; ph.appendChild(im); }
-        else if (none) { var ic = el('span', 'width:46px;height:46px;border-radius:50%;border:2px solid #9fb1c7;position:relative;display:block'); ic.appendChild(el('span', 'position:absolute;left:50%;top:50%;width:2px;height:40px;background:#9fb1c7;transform:translate(-50%,-50%) rotate(45deg)')); ph.appendChild(ic); }
-        else { ph.appendChild(el('span', 'font-size:15px;font-weight:600;color:' + NAVY + ';padding:0 10px;text-align:center', x.name)); }
+        var ph = el('div', 'height:140px;border-radius:8px;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;margin-bottom:8px');
+        var im = el('img', 'width:100%;height:140px;object-fit:contain'); im.src = x.img; im.alt = x.name; im.loading = 'lazy'; ph.appendChild(im);
         card.appendChild(ph);
         card.appendChild(el('div', 'font-size:14px;font-weight:600;line-height:1.35;min-height:38px', x.name));
-        card.appendChild(el('div', 'font-size:15px;font-weight:700;margin-top:6px;color:' + (x.price ? BLUE : '#7a8aa0'), x.price ? '+ ' + money(x.price) : 'ללא תוספת'));
-        if (sel) { card.appendChild(el('span', 'position:absolute;top:-9px;right:-9px;width:22px;height:22px;border-radius:50%;background:' + NAVY + ';color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center', '✓')); }
+        card.appendChild(el('div', 'font-size:15px;font-weight:700;margin-top:6px;color:' + BLUE, '+ ' + money(x.price)));
+        var dt = el('span', 'position:absolute;top:8px;right:8px;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff;' + (sel ? 'background:' + NAVY + ';border:2px solid ' + NAVY : 'border:2px dashed #a9d8ea;background:#fff'), sel ? '✓' : '');
+        card.appendChild(dt);
         card.addEventListener('click', function () { pick(st, x); });
         grid.appendChild(card);
       });
-      body.appendChild(grid);
+      if (pills.childNodes.length) { body.appendChild(pills); }
+      if (grid.childNodes.length) { body.appendChild(grid); }
       var last = cur === steps.length - 1;
       var nx = el('button', 'display:block;width:100%;margin-top:14px;border:1.5px solid ' + NAVY + ';background:' + (last ? NAVY : '#fff') + ';color:' + (last ? '#fff' : NAVY) + ';border-radius:10px;padding:12px;font:inherit;font-weight:700;font-size:16px;cursor:pointer', last ? 'סיום – למעבר להזמנה' : 'הבא: ' + steps[cur + 1].title + ' ←');
       nx.type = 'button';
