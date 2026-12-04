@@ -28,14 +28,14 @@
     function shown(st) { if (!st.parent) { return true; } var pv = st.parent.s.value; var pc = null; st.parent.opts.forEach(function (x) { if (x.o.value === pv) { pc = x; } }); if (!(pc && pc.price)) { return false; } if (st.title.indexOf('\u05d2\u05d5\u05d5\u05df') === 0) { return pc.name.indexOf('\u05e4\u05dc\u05e1\u05d8\u05d9\u05e7') !== -1; } return true; }
     function syncDeps() { if (CON && jacOn() && CON.s.value) { setVal(CON, ''); } steps.forEach(function (st) { if (!st.parent) { return; } if (shown(st)) { if (!st.s.value && st.opts.length) { setVal(st, st.opts[0].o.value); } } else if (st.s.value) { setVal(st, ''); } }); }
     var JAC = null, CON = null;
-    steps.forEach(function (st) { if (st.title.indexOf('ג\'קוזי') === 0) { JAC = st; } if (st.title.indexOf('קונסטרוקציה') === 0) { CON = st; } });
+    steps.forEach(function (st) { if (st.title.indexOf('ג\'קוזי') === 0) { JAC = st; } if (st.title.indexOf('קונסטרוקציה') === 0) { CON = st; } });     if (JAC) { JAC.disp = 'סוג האמבטיה'; JAC.opts.forEach(function (x) { if (x.name.indexOf('ללא') === 0) { x.disp = 'אמבטיה רגילה (ללא ג\'קוזי)'; } }); }     function T(st) { return st.disp || st.title; }     function N(x) { return x.disp || x.name; }
     function jacOn() { if (!JAC) { return false; } var v = JAC.s.value; var on = false; JAC.opts.forEach(function (x) { if (x.o.value === v && x.price) { on = true; } }); return on; }
     function vis() { return steps.filter(function (st) { return !st.parent && !(st === CON && jacOn()); }); }
     wrap.style.display = 'none';
     steps.forEach(function (st) { var d = document.getElementById('property_image_' + st.box.getAttribute('data-property-id')); if (d) { d.style.display = 'none'; d.setAttribute('data-eb-hide', '1'); } });
 
     var root = el('div', 'direction:rtl;font-family:inherit;color:' + NAVY + ';margin:14px 0 18px;border:1px solid ' + BD + ';border-radius:14px;background:#fff;overflow:hidden');
-    root.appendChild(el('div', 'background:' + NAVY + ';color:#fff;font-weight:700;font-size:16px;padding:12px 16px', 'התאימו את האמבטיה שלכם'));
+    root.appendChild(el('div', 'background:' + NAVY + ';color:#fff;font-weight:700;font-size:16px;padding:12px 16px', 'התאימו את האמבטיה שלכם'));     root.appendChild(el('div', 'background:#eef6fc;color:' + NAVY + ';font-size:13.5px;padding:8px 16px', 'המחיר המוצג הוא לאמבטיה בלבד. כל התוספות לבחירתכם.'));
     var tabs = el('div', 'display:flex;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid ' + BD + ';background:' + BG);
     var body = el('div', 'padding:14px 14px 16px');
     root.appendChild(tabs); root.appendChild(body);
@@ -67,7 +67,7 @@
         t.type = 'button';
         var n = el('span', 'width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;margin-bottom:4px;background:' + (on ? NAVY : (done ? SKY : '#fff')) + ';color:' + (on || done ? '#fff' : NAVY) + ';border:1px solid ' + (on ? NAVY : BD), String(i + 1));
         t.appendChild(n);
-        t.appendChild(el('span', 'font-size:12.5px;line-height:1.25;text-align:center;font-weight:' + (on ? '700' : '400'), st.title));
+        t.appendChild(el('span', 'font-size:12.5px;line-height:1.25;text-align:center;font-weight:' + (on ? '700' : '400'), T(st)));
         t.addEventListener('click', function () { cur = i; draw(); });
         tabs.appendChild(t);
       });
@@ -77,7 +77,7 @@
       var V = vis(); if (cur > V.length - 1) { cur = V.length - 1; }
       var st = V[cur];
       body.appendChild(el('div', 'font-size:13px;color:' + BLUE, 'שלב ' + (cur + 1) + ' מתוך ' + V.length));
-      body.appendChild(el('div', 'font-size:19px;font-weight:700;margin:2px 0 12px', st.title));
+      body.appendChild(el('div', 'font-size:19px;font-weight:700;margin:2px 0 12px', T(st)));
       var c = chosen(st);
       var pills = el('div', 'display:flex;flex-direction:column;margin-bottom:6px');
       var grid = el('div', 'display:flex;flex-wrap:wrap;margin:0 -5px');
@@ -90,7 +90,7 @@
           var dot = el('span', 'flex:none;width:24px;height:24px;border-radius:50%;margin-left:12px;display:flex;align-items:center;justify-content:center;font-size:13px;color:#fff;' + (sel ? 'background:' + NAVY + ';border:2px solid ' + NAVY : 'border:2.5px dashed ' + BLUE + ';background:#fff'), sel ? '✓' : '');
           spin(dot, sel);
           p.appendChild(dot);
-          p.appendChild(el('span', 'flex:1;font-size:15px;font-weight:' + (sel ? '700' : '500'), x.name));
+          p.appendChild(el('span', 'flex:1;font-size:15px;font-weight:' + (sel ? '700' : '500'), N(x)));
           p.appendChild(el('span', 'flex:none;font-size:15px;font-weight:700;margin-right:10px;color:' + (x.price ? BLUE : '#7a8aa0'), x.price ? '+ ' + money(x.price) : 'ללא תוספת'));
           p.addEventListener('click', function () { pick(st, x); });
           pills.appendChild(p);
@@ -101,7 +101,7 @@
         var ph = el('div', 'height:140px;border-radius:8px;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;margin-bottom:8px');
         var im = el('img', 'width:100%;height:140px;object-fit:contain'); im.src = x.img; im.alt = x.name; im.loading = 'lazy'; ph.appendChild(im);
         card.appendChild(ph);
-        card.appendChild(el('div', 'font-size:14px;font-weight:600;line-height:1.35;min-height:38px', x.name));
+        card.appendChild(el('div', 'font-size:14px;font-weight:600;line-height:1.35;min-height:38px', N(x)));
         card.appendChild(el('div', 'font-size:15px;font-weight:700;margin-top:6px;color:' + BLUE, '+ ' + money(x.price)));
         var dt = el('span', 'position:absolute;top:8px;right:8px;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff;' + (sel ? 'background:' + NAVY + ';border:2px solid ' + NAVY : 'border:2.5px dashed ' + BLUE + ';background:#fff'), sel ? '✓' : '');
         spin(dt, sel);
@@ -144,7 +144,7 @@
     function drawSummary() {
       summary.innerHTML = '';
       var any = false;
-      steps.forEach(function (st) { if (st.parent) { return; } var c = chosen(st); if (c && c.price) { any = true; var r = el('div', 'display:flex;justify-content:space-between;padding:2px 0'); var sub = ''; var add = 0; steps.forEach(function (d) { if (d.parent === st && shown(d)) { var dc = chosen(d); if (dc) { sub = sub + ' (' + dc.name + ')'; add = add + dc.price; } } }); r.appendChild(el('span', '', st.title + ': ' + c.name + sub)); r.appendChild(el('span', 'font-weight:700;white-space:nowrap;margin-right:10px', '+ ' + money(c.price + add))); summary.appendChild(r); } });
+      steps.forEach(function (st) { if (st.parent) { return; } var c = chosen(st); if (c && c.price) { any = true; var r = el('div', 'display:flex;justify-content:space-between;padding:2px 0'); var sub = ''; var add = 0; steps.forEach(function (d) { if (d.parent === st && shown(d)) { var dc = chosen(d); if (dc) { sub = sub + ' (' + dc.name + ')'; add = add + dc.price; } } }); r.appendChild(el('span', '', T(st) + ': ' + N(c) + sub)); r.appendChild(el('span', 'font-weight:700;white-space:nowrap;margin-right:10px', '+ ' + money(c.price + add))); summary.appendChild(r); } });
       if (!any) { summary.appendChild(el('div', 'color:#7a8aa0', 'אמבטיה בלבד, ללא תוספות. המחיר מתעדכן לפי הבחירות.')); }
       var pp = document.querySelector('.properties-price');
       var tot = pp ? Number((pp.textContent.match(/[0-9][0-9,.]*/) || ['0'])[0].replace(/,/g, '')) : 0;
