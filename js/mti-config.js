@@ -23,6 +23,7 @@
       });
       return { s: s, box: box, title: lab ? lab.textContent.trim() : '', opts: opts };
     });
+    steps.forEach(function (st) { var hasNone = st.opts.some(function (x) { return x.name.indexOf('\u05dc\u05dc\u05d0') === 0; }); if (!hasNone && !st.s.value && st.opts.length) { st.s.value = st.opts[0].o.value; if (window.jQuery) { window.jQuery(st.s).trigger('change'); } } });
     wrap.style.display = 'none';
     steps.forEach(function (st) { var d = document.getElementById('property_image_' + st.box.getAttribute('data-property-id')); if (d) { d.style.display = 'none'; d.setAttribute('data-eb-hide', '1'); } });
 
