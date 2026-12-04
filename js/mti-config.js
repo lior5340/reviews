@@ -56,11 +56,11 @@
         var on = i === cur;
         var c = chosen(st);
         var done = c && c.price !== 0;
-        var t = el('button', 'flex:1 0 auto;min-width:92px;border:0;background:' + (on ? '#fff' : 'transparent') + ';border-bottom:3px solid ' + (on ? SKY : 'transparent') + ';padding:10px 8px 8px;cursor:pointer;font:inherit;color:' + NAVY + ';display:flex;flex-direction:column;align-items:center');
+        var t = el('button', 'flex:1 1 0;min-width:64px;border:0;background:' + (on ? '#fff' : 'transparent') + ';border-bottom:3px solid ' + (on ? SKY : 'transparent') + ';padding:10px 8px 8px;cursor:pointer;font:inherit;color:' + NAVY + ';display:flex;flex-direction:column;align-items:center');
         t.type = 'button';
         var n = el('span', 'width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;margin-bottom:4px;background:' + (on ? NAVY : (done ? SKY : '#fff')) + ';color:' + (on || done ? '#fff' : NAVY) + ';border:1px solid ' + (on ? NAVY : BD), String(i + 1));
         t.appendChild(n);
-        t.appendChild(el('span', 'font-size:13px;font-weight:' + (on ? '700' : '400') + ';white-space:nowrap', st.title));
+        t.appendChild(el('span', 'font-size:12.5px;line-height:1.25;text-align:center;font-weight:' + (on ? '700' : '400'), st.title));
         t.addEventListener('click', function () { cur = i; draw(); });
         tabs.appendChild(t);
       });
