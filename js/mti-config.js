@@ -71,7 +71,7 @@
         if (!x.img) {
           var p = el('button', 'display:flex;align-items:center;width:100%;margin:0 0 8px;background:#fff;border:' + (sel ? '1.5px solid ' + NAVY : '1px solid ' + BD) + ';border-radius:12px;padding:12px 14px;cursor:pointer;font:inherit;color:' + NAVY + ';text-align:right;box-shadow:' + (sel ? '0 3px 10px #0a25401a' : 'none'));
           p.type = 'button';
-          var dot = el('span', 'flex:none;width:24px;height:24px;border-radius:50%;margin-left:12px;display:flex;align-items:center;justify-content:center;font-size:13px;color:#fff;' + (sel ? 'background:' + NAVY + ';border:2px solid ' + NAVY : 'border:2px dashed #a9d8ea;background:#fff'), sel ? '✓' : '');
+          var dot = el('span', 'flex:none;width:24px;height:24px;border-radius:50%;margin-left:12px;display:flex;align-items:center;justify-content:center;font-size:13px;color:#fff;' + (sel ? 'background:' + NAVY + ';border:2px solid ' + NAVY : 'border:2px dashed ' + BLUE + ';background:#fff'), sel ? '✓' : '');
           p.appendChild(dot);
           p.appendChild(el('span', 'flex:1;font-size:15px;font-weight:' + (sel ? '700' : '500'), x.name));
           p.appendChild(el('span', 'flex:none;font-size:15px;font-weight:700;margin-right:10px;color:' + (x.price ? BLUE : '#7a8aa0'), x.price ? '+ ' + money(x.price) : 'ללא תוספת'));
@@ -86,7 +86,7 @@
         card.appendChild(ph);
         card.appendChild(el('div', 'font-size:14px;font-weight:600;line-height:1.35;min-height:38px', x.name));
         card.appendChild(el('div', 'font-size:15px;font-weight:700;margin-top:6px;color:' + BLUE, '+ ' + money(x.price)));
-        var dt = el('span', 'position:absolute;top:8px;right:8px;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff;' + (sel ? 'background:' + NAVY + ';border:2px solid ' + NAVY : 'border:2px dashed #a9d8ea;background:#fff'), sel ? '✓' : '');
+        var dt = el('span', 'position:absolute;top:8px;right:8px;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff;' + (sel ? 'background:' + NAVY + ';border:2px solid ' + NAVY : 'border:2px dashed ' + BLUE + ';background:#fff'), sel ? '✓' : '');
         card.appendChild(dt);
         card.addEventListener('click', function () { pick(st, x); });
         grid.appendChild(card);
