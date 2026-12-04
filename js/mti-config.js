@@ -1,0 +1,101 @@
+/* eBath product configurator: turns iShop property selects into step tabs with image cards. No "<" characters by design (iShop WAF). */
+(function () {
+  if (window.__ebCfgDone) { return; }
+  var NAVY = '#0a2540', BLUE = '#0077b6', SKY = '#0ea5e9', BG = '#f8fafd', BD = '#e2ecf5';
+  function el(tag, css, text) { var e = document.createElement(tag); if (css) { e.style.cssText = css; } if (text) { e.textContent = text; } return e; }
+  function money(n) { return Number(n).toLocaleString('he-IL') + ' ₪'; }
+  function run() {
+    var selects = Array.prototype.slice.call(document.querySelectorAll('select[id^="property_"]'));
+    if (!selects.length) { return; }
+    var wrap = document.querySelector('.product-properties-ul');
+    if (!wrap) { return; }
+    window.__ebCfgDone = true;
+    var steps = selects.map(function (s) {
+      var box = s.closest('[data-property-id]');
+      var lab = box ? box.querySelector('label') : null;
+      var opts = Array.prototype.slice.call(s.options).filter(function (o) { return o.value !== ''; }).map(function (o) {
+        var parts = o.text.split(' - תוספת ');
+        var price = parts.length === 2 ? Number(parts[1].replace(/[^0-9.]/g, '')) : 0;
+        var img = (o.getAttribute('image') || '').split('?')[0];
+        return { o: o, name: parts[0].trim(), price: price, img: img };
+      });
+      return { s: s, box: box, title: lab ? lab.textContent.trim() : '', opts: opts };
+    });
+    wrap.style.display = 'none';
+    steps.forEach(function (st) { var d = document.getElementById('property_image_' + st.box.getAttribute('data-property-id')); if (d) { d.style.display = 'none'; d.setAttribute('data-eb-hide', '1'); } });
+
+    var root = el('div', 'direction:rtl;font-family:inherit;color:' + NAVY + ';margin:14px 0 18px;border:1px solid ' + BD + ';border-radius:14px;background:#fff;overflow:hidden');
+    root.appendChild(el('div', 'background:' + NAVY + ';color:#fff;font-weight:700;font-size:16px;padding:12px 16px', 'התאימו את האמבטיה שלכם'));
+    var tabs = el('div', 'display:flex;overflow-x:auto;border-bottom:1px solid ' + BD + ';background:' + BG);
+    var body = el('div', 'padding:14px 14px 16px');
+    root.appendChild(tabs); root.appendChild(body);
+    var summary = el('div', 'border-top:1px solid ' + BD + ';padding:12px 16px;background:' + BG + ';font-size:14px');
+    root.appendChild(summary);
+    wrap.parentNode.insertBefore(root, wrap);
+
+    var cur = 0;
+    function chosen(st) { var v = st.s.value; var f = null; st.opts.forEach(function (x) { if (x.o.value === v) { f = x; } }); return f; }
+    function pick(st, x) {
+      st.s.value = x.o.value;
+      if (window.jQuery) { window.jQuery(st.s).trigger('change'); } else { st.s.dispatchEvent(new Event('change', { bubbles: true })); }
+      steps.forEach(function (s2) { var d = document.getElementById('property_image_' + s2.box.getAttribute('data-property-id')); if (d) { d.style.display = 'none'; } });
+      draw();
+    }
+    function drawTabs() {
+      tabs.innerHTML = '';
+      steps.forEach(function (st, i) {
+        var on = i === cur;
+        var c = chosen(st);
+        var done = c && c.price !== 0;
+        var t = el('button', 'flex:1 0 auto;min-width:92px;border:0;background:' + (on ? '#fff' : 'transparent') + ';border-bottom:3px solid ' + (on ? SKY : 'transparent') + ';padding:10px 8px 8px;cursor:pointer;font:inherit;color:' + NAVY + ';display:flex;flex-direction:column;align-items:center');
+        t.type = 'button';
+        var n = el('span', 'width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;margin-bottom:4px;background:' + (on ? NAVY : (done ? SKY : '#fff')) + ';color:' + (on || done ? '#fff' : NAVY) + ';border:1px solid ' + (on ? NAVY : BD), String(i + 1));
+        t.appendChild(n);
+        t.appendChild(el('span', 'font-size:13px;font-weight:' + (on ? '700' : '400') + ';white-space:nowrap', st.title));
+        t.addEventListener('click', function () { cur = i; draw(); });
+        tabs.appendChild(t);
+      });
+    }
+    function drawBody() {
+      body.innerHTML = '';
+      var st = steps[cur];
+      body.appendChild(el('div', 'font-size:13px;color:' + BLUE, 'שלב ' + (cur + 1) + ' מתוך ' + steps.length));
+      body.appendChild(el('div', 'font-size:19px;font-weight:700;margin:2px 0 12px', st.title));
+      var grid = el('div', 'display:flex;flex-wrap:wrap;margin:0 -5px');
+      var c = chosen(st);
+      st.opts.forEach(function (x) {
+        var sel = c ? c === x : x.price === 0;
+        var card = el('button', 'flex:1 1 140px;max-width:220px;margin:5px;background:#fff;border:' + (sel ? '2px solid ' + NAVY : '1px solid ' + BD) + ';border-radius:12px;padding:8px 8px 10px;cursor:pointer;font:inherit;color:' + NAVY + ';text-align:center;position:relative;box-shadow:' + (sel ? '0 4px 14px #0a254022' : 'none'));
+        card.type = 'button';
+        var ph = el('div', 'height:110px;border-radius:8px;background:' + BG + ';display:flex;align-items:center;justify-content:center;overflow:hidden;margin-bottom:8px');
+        if (x.img) { var im = el('img', 'max-width:100%;max-height:110px;object-fit:contain'); im.src = x.img; im.alt = x.name; im.loading = 'lazy'; ph.appendChild(im); }
+        else { ph.appendChild(el('span', 'font-size:14px;color:#7a8aa0', x.price === 0 ? 'ללא' : st.title)); }
+        card.appendChild(ph);
+        card.appendChild(el('div', 'font-size:14px;font-weight:600;line-height:1.35;min-height:38px', x.name));
+        card.appendChild(el('div', 'font-size:15px;font-weight:700;margin-top:6px;color:' + (x.price ? BLUE : '#7a8aa0'), x.price ? '+ ' + money(x.price) : 'ללא תוספת'));
+        if (sel) { card.appendChild(el('span', 'position:absolute;top:-9px;right:-9px;width:22px;height:22px;border-radius:50%;background:' + NAVY + ';color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center', '✓')); }
+        card.addEventListener('click', function () { pick(st, x); });
+        grid.appendChild(card);
+      });
+      body.appendChild(grid);
+      var last = cur === steps.length - 1;
+      var nx = el('button', 'display:block;width:100%;margin-top:14px;border:1.5px solid ' + NAVY + ';background:' + (last ? NAVY : '#fff') + ';color:' + (last ? '#fff' : NAVY) + ';border-radius:10px;padding:12px;font:inherit;font-weight:700;font-size:16px;cursor:pointer', last ? 'סיום – למעבר להזמנה' : 'הבא: ' + steps[cur + 1].title + ' ←');
+      nx.type = 'button';
+      nx.addEventListener('click', function () {
+        if (last) { var b = document.querySelector('.properties-button, .order-button, #AddToCartBtn'); if (b && b.scrollIntoView) { b.scrollIntoView({ behavior: 'smooth', block: 'center' }); } }
+        else { cur = cur + 1; draw(); }
+      });
+      body.appendChild(nx);
+    }
+    function drawSummary() {
+      summary.innerHTML = '';
+      var any = false;
+      steps.forEach(function (st) { var c = chosen(st); if (c && c.price) { any = true; var r = el('div', 'display:flex;justify-content:space-between;padding:2px 0'); r.appendChild(el('span', '', st.title + ': ' + c.name)); r.appendChild(el('span', 'font-weight:700;white-space:nowrap;margin-right:10px', '+ ' + money(c.price))); summary.appendChild(r); } });
+      if (!any) { summary.appendChild(el('div', 'color:#7a8aa0', 'אמבטיה בלבד, ללא תוספות. המחיר מתעדכן לפי הבחירות.')); }
+      summary.appendChild(el('div', 'color:#5b6b80;font-size:12px;margin-top:6px', 'הובלה משולמת ישירות למוביל ואינה נגבית באתר.'));
+    }
+    function draw() { drawTabs(); drawBody(); drawSummary(); }
+    draw();
+  }
+  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', run); } else { run(); }
+})();
