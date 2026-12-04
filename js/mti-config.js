@@ -27,7 +27,7 @@
     steps.forEach(function (st, i) { var hasNone = st.opts.some(function (x) { return x.name.indexOf('ללא') === 0; }); if (!hasNone && i) { st.parent = steps[i - 1]; } });
     function shown(st) { if (!st.parent) { return true; } var pv = st.parent.s.value; var pc = null; st.parent.opts.forEach(function (x) { if (x.o.value === pv) { pc = x; } }); return !!(pc && pc.price); }
     function syncDeps() { steps.forEach(function (st) { if (!st.parent) { return; } if (shown(st)) { if (!st.s.value && st.opts.length) { setVal(st, st.opts[0].o.value); } } else if (st.s.value) { setVal(st, ''); } }); }
-    function vis() { return steps.filter(shown); }
+    function vis() { return steps.filter(function (st) { return !st.parent; }); }
     wrap.style.display = 'none';
     steps.forEach(function (st) { var d = document.getElementById('property_image_' + st.box.getAttribute('data-property-id')); if (d) { d.style.display = 'none'; d.setAttribute('data-eb-hide', '1'); } });
 
@@ -104,6 +104,26 @@
       });
       if (pills.childNodes.length) { body.appendChild(pills); }
       if (grid.childNodes.length) { body.appendChild(grid); }
+      steps.forEach(function (d) {
+        if (d.parent !== st || !shown(d)) { return; }
+        var pc = chosen(st);
+        var box = el('div', 'margin-top:12px;padding:12px 14px;border:1px solid ' + BD + ';border-radius:12px;background:' + BG);
+        box.appendChild(el('div', 'font-size:15px;font-weight:700;margin-bottom:10px', d.title + ' ל' + (pc ? pc.name : '')));
+        var row = el('div', 'display:flex;flex-wrap:wrap');
+        var dc = chosen(d);
+        d.opts.forEach(function (x) {
+          var on = dc === x;
+          var b = el('button', 'display:flex;align-items:center;margin:0 0 0 10px;background:#fff;border:' + (on ? '2px solid ' + NAVY : '1px solid ' + BD) + ';border-radius:24px;padding:8px 14px 8px 16px;cursor:pointer;font:inherit;color:' + NAVY + ';font-weight:' + (on ? '700' : '500'));
+          b.type = 'button';
+          var sw = /שחור/.test(x.name) ? '#1b1b1b' : (/לבן/.test(x.name) ? '#ffffff' : '#c9d6e3');
+          b.appendChild(el('span', 'width:20px;height:20px;border-radius:50%;margin-left:8px;background:' + sw + ';border:2px solid ' + (on ? NAVY : '#9fb1c7')));
+          b.appendChild(el('span', '', x.name + (on ? ' ✓' : '')));
+          b.addEventListener('click', function () { pick(d, x); });
+          row.appendChild(b);
+        });
+        box.appendChild(row);
+        body.appendChild(box);
+      });
       var last = cur === V.length - 1;
       var nx = el('button', 'display:block;width:100%;margin-top:14px;border:1.5px solid ' + NAVY + ';background:' + (last ? NAVY : '#fff') + ';color:' + (last ? '#fff' : NAVY) + ';border-radius:10px;padding:12px;font:inherit;font-weight:700;font-size:16px;cursor:pointer', last ? 'סיום – למעבר להזמנה' : 'הבא: ' + V[cur + 1].title + ' ←');
       nx.type = 'button';
@@ -116,7 +136,7 @@
     function drawSummary() {
       summary.innerHTML = '';
       var any = false;
-      steps.forEach(function (st) { var c = chosen(st); if (c && c.price) { any = true; var r = el('div', 'display:flex;justify-content:space-between;padding:2px 0'); r.appendChild(el('span', '', st.title + ': ' + c.name)); r.appendChild(el('span', 'font-weight:700;white-space:nowrap;margin-right:10px', '+ ' + money(c.price))); summary.appendChild(r); } });
+      steps.forEach(function (st) { var c = chosen(st); if (c && c.price) { any = true; var r = el('div', 'display:flex;justify-content:space-between;padding:2px 0'); var sub = ''; steps.forEach(function (d) { if (d.parent === st && shown(d)) { var dc = chosen(d); if (dc) { sub = sub + ' (' + dc.name + ')'; } } }); r.appendChild(el('span', '', st.title + ': ' + c.name + sub)); r.appendChild(el('span', 'font-weight:700;white-space:nowrap;margin-right:10px', '+ ' + money(c.price))); summary.appendChild(r); } });
       if (!any) { summary.appendChild(el('div', 'color:#7a8aa0', 'אמבטיה בלבד, ללא תוספות. המחיר מתעדכן לפי הבחירות.')); }
       var pp = document.querySelector('.properties-price');
       var tot = pp ? Number((pp.textContent.match(/[0-9][0-9,.]*/) || ['0'])[0].replace(/,/g, '')) : 0;
