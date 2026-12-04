@@ -1,4 +1,4 @@
-/* eBath product configurator: turns iShop property selects into step tabs with image cards. No "<" characters by design (iShop WAF). */
+/* eBath product configurator: turns iShop property selects into step tabs with image cards. Written without less-than characters (iShop WAF). */
 (function () {
   if (window.__ebCfgDone) { return; }
   var NAVY = '#0a2540', BLUE = '#0077b6', SKY = '#0ea5e9', BG = '#f8fafd', BD = '#e2ecf5';
@@ -26,7 +26,7 @@
 
     var root = el('div', 'direction:rtl;font-family:inherit;color:' + NAVY + ';margin:14px 0 18px;border:1px solid ' + BD + ';border-radius:14px;background:#fff;overflow:hidden');
     root.appendChild(el('div', 'background:' + NAVY + ';color:#fff;font-weight:700;font-size:16px;padding:12px 16px', 'התאימו את האמבטיה שלכם'));
-    var tabs = el('div', 'display:flex;overflow-x:auto;border-bottom:1px solid ' + BD + ';background:' + BG);
+    var tabs = el('div', 'display:flex;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid ' + BD + ';background:' + BG);
     var body = el('div', 'padding:14px 14px 16px');
     root.appendChild(tabs); root.appendChild(body);
     var summary = el('div', 'border-top:1px solid ' + BD + ';padding:12px 16px;background:' + BG + ';font-size:14px');
@@ -67,8 +67,8 @@
         var sel = c ? c === x : x.price === 0;
         var card = el('button', 'flex:1 1 140px;max-width:220px;margin:5px;background:#fff;border:' + (sel ? '2px solid ' + NAVY : '1px solid ' + BD) + ';border-radius:12px;padding:8px 8px 10px;cursor:pointer;font:inherit;color:' + NAVY + ';text-align:center;position:relative;box-shadow:' + (sel ? '0 4px 14px #0a254022' : 'none'));
         card.type = 'button';
-        var ph = el('div', 'height:110px;border-radius:8px;background:' + BG + ';display:flex;align-items:center;justify-content:center;overflow:hidden;margin-bottom:8px');
-        if (x.img) { var im = el('img', 'max-width:100%;max-height:110px;object-fit:contain'); im.src = x.img; im.alt = x.name; im.loading = 'lazy'; ph.appendChild(im); }
+        var ph = el('div', 'height:130px;border-radius:8px;background:' + BG + ';display:flex;align-items:center;justify-content:center;overflow:hidden;margin-bottom:8px');
+        if (x.img) { var im = el('img', 'max-width:100%;max-height:130px;object-fit:contain'); im.src = x.img; im.alt = x.name; im.loading = 'lazy'; ph.appendChild(im); }
         else { ph.appendChild(el('span', 'font-size:14px;color:#7a8aa0', x.price === 0 ? 'ללא' : st.title)); }
         card.appendChild(ph);
         card.appendChild(el('div', 'font-size:14px;font-weight:600;line-height:1.35;min-height:38px', x.name));
