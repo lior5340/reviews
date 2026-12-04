@@ -140,7 +140,7 @@
     function drawSummary() {
       summary.innerHTML = '';
       var any = false;
-      steps.forEach(function (st) { var c = chosen(st); if (c && c.price) { any = true; var r = el('div', 'display:flex;justify-content:space-between;padding:2px 0'); var sub = ''; var add = 0; steps.forEach(function (d) { if (d.parent === st && shown(d)) { var dc = chosen(d); if (dc) { sub = sub + ' (' + dc.name + ')'; add = add + dc.price; } } }); r.appendChild(el('span', '', st.title + ': ' + c.name + sub)); r.appendChild(el('span', 'font-weight:700;white-space:nowrap;margin-right:10px', '+ ' + money(c.price + add))); summary.appendChild(r); } });
+      steps.forEach(function (st) { if (st.parent) { return; } var c = chosen(st); if (c && c.price) { any = true; var r = el('div', 'display:flex;justify-content:space-between;padding:2px 0'); var sub = ''; var add = 0; steps.forEach(function (d) { if (d.parent === st && shown(d)) { var dc = chosen(d); if (dc) { sub = sub + ' (' + dc.name + ')'; add = add + dc.price; } } }); r.appendChild(el('span', '', st.title + ': ' + c.name + sub)); r.appendChild(el('span', 'font-weight:700;white-space:nowrap;margin-right:10px', '+ ' + money(c.price + add))); summary.appendChild(r); } });
       if (!any) { summary.appendChild(el('div', 'color:#7a8aa0', 'אמבטיה בלבד, ללא תוספות. המחיר מתעדכן לפי הבחירות.')); }
       var pp = document.querySelector('.properties-price');
       var tot = pp ? Number((pp.textContent.match(/[0-9][0-9,.]*/) || ['0'])[0].replace(/,/g, '')) : 0;
