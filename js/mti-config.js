@@ -119,9 +119,10 @@
           var on = dc === x;
           var b = el('button', 'display:flex;align-items:center;margin:0 0 0 10px;background:#fff;border:' + (on ? '2px solid ' + NAVY : '1px solid ' + BD) + ';border-radius:24px;padding:8px 14px 8px 16px;cursor:pointer;font:inherit;color:' + NAVY + ';font-weight:' + (on ? '700' : '500'));
           b.type = 'button';
+          if (x.img) { b.style.flexDirection = 'column'; b.style.borderRadius = '12px'; b.style.padding = '8px 10px'; b.style.margin = '0 0 10px 10px'; b.style.width = '104px'; var im = el('img', 'width:72px;height:72px;object-fit:contain;margin-bottom:6px'); im.src = x.img; im.alt = x.name; im.loading = 'lazy'; b.appendChild(im); } else {
           var sw = SW(x.name);
-          b.appendChild(el('span', 'width:20px;height:20px;border-radius:50%;margin-left:8px;background:' + sw + ';border:2px solid ' + (on ? NAVY : '#9fb1c7')));
-          b.appendChild(el('span', '', x.name + (on ? ' ✓' : ''))); if (x.price) { b.appendChild(el('span', 'margin-right:6px;font-size:13px;color:' + BLUE + ';font-weight:700', '+ ' + money(x.price))); }
+          b.appendChild(el('span', 'width:20px;height:20px;border-radius:50%;margin-left:8px;background:' + sw + ';border:2px solid ' + (on ? NAVY : '#9fb1c7'))); }
+          b.appendChild(el('span', x.img ? 'font-size:13px;text-align:center;line-height:1.3' : '', x.name + (on ? ' ✓' : ''))); if (x.price) { b.appendChild(el('span', (x.img ? 'margin-top:3px;' : 'margin-right:6px;') + 'font-size:13px;color:' + BLUE + ';font-weight:700', '+ ' + money(x.price))); }
           b.addEventListener('click', function () { pick(d, x); });
           row.appendChild(b);
         });
