@@ -143,7 +143,8 @@
       if (tot) { var tr = el('div', 'display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid ' + BD + ';margin-top:8px;padding-top:8px'); tr.appendChild(el('span', 'font-weight:700', '\u05de\u05d7\u05d9\u05e8 \u05db\u05d5\u05dc\u05dc \u05de\u05e2\u05f4\u05de')); tr.appendChild(el('span', 'font-weight:800;font-size:22px;color:' + NAVY, money(Math.round(tot)))); summary.appendChild(tr); }
       summary.appendChild(el('div', 'color:#5b6b80;font-size:12px;margin-top:6px', 'הובלה משולמת ישירות למוביל ואינה נגבית באתר.'));
     }
-    function draw() { drawTabs(); drawBody(); drawSummary(); }
+    var acted = false;
+    function draw() { drawTabs(); drawBody(); drawSummary(); if (acted) { var a = tabs.children[cur]; if (a && a.scrollIntoView) { a.scrollIntoView({ block: 'nearest', inline: 'center' }); } } acted = true; }
     syncDeps(); draw(); setTimeout(drawSummary, 300);
   }
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', run); } else { run(); }
