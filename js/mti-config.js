@@ -68,8 +68,9 @@
       var c = chosen(st);
       var pills = el('div', 'display:flex;flex-direction:column;margin-bottom:6px');
       var grid = el('div', 'display:flex;flex-wrap:wrap;margin:0 -5px');
+      var dflt = null; st.opts.forEach(function (x) { if (!dflt && x.price === 0) { dflt = x; } });
       st.opts.forEach(function (x) {
-        var sel = c ? c === x : x.price === 0;
+        var sel = c ? c === x : x === dflt;
         if (!x.img) {
           var p = el('button', 'display:flex;align-items:center;width:100%;margin:0 0 8px;background:#fff;border:' + (sel ? '1.5px solid ' + NAVY : '1px solid ' + BD) + ';border-radius:12px;padding:12px 14px;cursor:pointer;font:inherit;color:' + NAVY + ';text-align:right;box-shadow:' + (sel ? '0 3px 10px #0a25401a' : 'none'));
           p.type = 'button';
