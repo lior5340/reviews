@@ -23,7 +23,11 @@
       });
       return { s: s, box: box, title: lab ? lab.textContent.trim() : '', opts: opts };
     });
-    steps.forEach(function (st) { var hasNone = st.opts.some(function (x) { return x.name.indexOf('\u05dc\u05dc\u05d0') === 0; }); if (!hasNone && !st.s.value && st.opts.length) { st.s.value = st.opts[0].o.value; if (window.jQuery) { window.jQuery(st.s).trigger('change'); } } });
+    function setVal(st, v) { st.s.value = v; if (window.jQuery) { window.jQuery(st.s).trigger('change'); } else { st.s.dispatchEvent(new Event('change', { bubbles: true })); } }
+    steps.forEach(function (st, i) { var hasNone = st.opts.some(function (x) { return x.name.indexOf('ללא') === 0; }); if (!hasNone && i) { st.parent = steps[i - 1]; } });
+    function shown(st) { if (!st.parent) { return true; } var pv = st.parent.s.value; var pc = null; st.parent.opts.forEach(function (x) { if (x.o.value === pv) { pc = x; } }); return !!(pc && pc.price); }
+    function syncDeps() { steps.forEach(function (st) { if (!st.parent) { return; } if (shown(st)) { if (!st.s.value && st.opts.length) { setVal(st, st.opts[0].o.value); } } else if (st.s.value) { setVal(st, ''); } }); }
+    function vis() { return steps.filter(shown); }
     wrap.style.display = 'none';
     steps.forEach(function (st) { var d = document.getElementById('property_image_' + st.box.getAttribute('data-property-id')); if (d) { d.style.display = 'none'; d.setAttribute('data-eb-hide', '1'); } });
 
@@ -41,14 +45,14 @@
     function spin(d, sel) { if (sel || still || !d.animate) { return; } d.animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }], { duration: 2600, iterations: Infinity }); }
     function chosen(st) { var v = st.s.value; var f = null; st.opts.forEach(function (x) { if (x.o.value === v) { f = x; } }); return f; }
     function pick(st, x) {
-      st.s.value = x.o.value;
-      if (window.jQuery) { window.jQuery(st.s).trigger('change'); } else { st.s.dispatchEvent(new Event('change', { bubbles: true })); }
+      setVal(st, x.o.value);
+      syncDeps();
       steps.forEach(function (s2) { var d = document.getElementById('property_image_' + s2.box.getAttribute('data-property-id')); if (d) { d.style.display = 'none'; } });
       draw(); setTimeout(drawSummary, 80);
     }
     function drawTabs() {
       tabs.innerHTML = '';
-      steps.forEach(function (st, i) {
+      vis().forEach(function (st, i) {
         var on = i === cur;
         var c = chosen(st);
         var done = c && c.price !== 0;
@@ -63,8 +67,9 @@
     }
     function drawBody() {
       body.innerHTML = '';
-      var st = steps[cur];
-      body.appendChild(el('div', 'font-size:13px;color:' + BLUE, 'שלב ' + (cur + 1) + ' מתוך ' + steps.length));
+      var V = vis(); if (cur > V.length - 1) { cur = V.length - 1; }
+      var st = V[cur];
+      body.appendChild(el('div', 'font-size:13px;color:' + BLUE, 'שלב ' + (cur + 1) + ' מתוך ' + V.length));
       body.appendChild(el('div', 'font-size:19px;font-weight:700;margin:2px 0 12px', st.title));
       var c = chosen(st);
       var pills = el('div', 'display:flex;flex-direction:column;margin-bottom:6px');
@@ -99,8 +104,8 @@
       });
       if (pills.childNodes.length) { body.appendChild(pills); }
       if (grid.childNodes.length) { body.appendChild(grid); }
-      var last = cur === steps.length - 1;
-      var nx = el('button', 'display:block;width:100%;margin-top:14px;border:1.5px solid ' + NAVY + ';background:' + (last ? NAVY : '#fff') + ';color:' + (last ? '#fff' : NAVY) + ';border-radius:10px;padding:12px;font:inherit;font-weight:700;font-size:16px;cursor:pointer', last ? 'סיום – למעבר להזמנה' : 'הבא: ' + steps[cur + 1].title + ' ←');
+      var last = cur === V.length - 1;
+      var nx = el('button', 'display:block;width:100%;margin-top:14px;border:1.5px solid ' + NAVY + ';background:' + (last ? NAVY : '#fff') + ';color:' + (last ? '#fff' : NAVY) + ';border-radius:10px;padding:12px;font:inherit;font-weight:700;font-size:16px;cursor:pointer', last ? 'סיום – למעבר להזמנה' : 'הבא: ' + V[cur + 1].title + ' ←');
       nx.type = 'button';
       nx.addEventListener('click', function () {
         if (last) { var b = document.querySelector('.properties-button, .order-button, #AddToCartBtn'); if (b && b.scrollIntoView) { b.scrollIntoView({ behavior: 'smooth', block: 'center' }); } }
