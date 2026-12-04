@@ -56,11 +56,14 @@
     }
     function drawTabs() {
       tabs.innerHTML = '';
+      var narrow = 520 > (root.getBoundingClientRect().width || 999);
+      tabs.style.flexWrap = narrow ? 'wrap' : 'nowrap';
+      tabs.style.overflowX = narrow ? 'visible' : 'auto';
       vis().forEach(function (st, i) {
         var on = i === cur;
         var c = chosen(st);
         var done = c && c.price !== 0;
-        var t = el('button', 'flex:1 1 0;min-width:64px;border:0;background:' + (on ? '#fff' : 'transparent') + ';border-bottom:3px solid ' + (on ? SKY : 'transparent') + ';padding:10px 8px 8px;cursor:pointer;font:inherit;color:' + NAVY + ';display:flex;flex-direction:column;align-items:center');
+        var t = el('button', (narrow ? 'flex:1 1 25%;min-width:0;' : 'flex:1 1 0;min-width:64px;') + 'border:0;background:' + (on ? '#fff' : 'transparent') + ';border-bottom:3px solid ' + (on ? SKY : 'transparent') + ';padding:' + (narrow ? '8px 3px 7px' : '10px 8px 8px') + ';cursor:pointer;font:inherit;color:' + NAVY + ';display:flex;flex-direction:column;align-items:center');
         t.type = 'button';
         var n = el('span', 'width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;margin-bottom:4px;background:' + (on ? NAVY : (done ? SKY : '#fff')) + ';color:' + (on || done ? '#fff' : NAVY) + ';border:1px solid ' + (on ? NAVY : BD), String(i + 1));
         t.appendChild(n);
