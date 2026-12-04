@@ -10,6 +10,8 @@
     var wrap = document.querySelector('.product-properties-ul');
     if (!wrap) { return; }
     window.__ebCfgDone = true;
+    var th = document.getElementById('product-thumbnails');
+    if (th && th.querySelectorAll('img').length === 1) { th.style.display = 'none'; var big = document.getElementById('imgBigDIV'); if (big) { big.style.width = '100%'; big.style.maxWidth = '100%'; big.style.flex = '1 1 100%'; } }
     var steps = selects.map(function (s) {
       var box = s.closest('[data-property-id]');
       var lab = box ? box.querySelector('label') : null;
@@ -67,9 +69,11 @@
         var sel = c ? c === x : x.price === 0;
         var card = el('button', 'flex:1 1 140px;max-width:220px;margin:5px;background:#fff;border:' + (sel ? '2px solid ' + NAVY : '1px solid ' + BD) + ';border-radius:12px;padding:8px 8px 10px;cursor:pointer;font:inherit;color:' + NAVY + ';text-align:center;position:relative;box-shadow:' + (sel ? '0 4px 14px #0a254022' : 'none'));
         card.type = 'button';
-        var ph = el('div', 'height:130px;border-radius:8px;background:' + BG + ';display:flex;align-items:center;justify-content:center;overflow:hidden;margin-bottom:8px');
-        if (x.img) { var im = el('img', 'max-width:100%;max-height:130px;object-fit:contain'); im.src = x.img; im.alt = x.name; im.loading = 'lazy'; ph.appendChild(im); }
-        else { ph.appendChild(el('span', 'font-size:14px;color:#7a8aa0', x.price === 0 ? 'ללא' : st.title)); }
+        var none = x.price === 0 && !x.img;
+        var ph = el('div', 'height:140px;border-radius:8px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;margin-bottom:8px' + (none ? ';background:' + BG + ';border:1.5px dashed #c9d6e3' : ''));
+        if (x.img) { var im = el('img', 'width:100%;height:140px;object-fit:contain'); im.src = x.img; im.alt = x.name; im.loading = 'lazy'; ph.appendChild(im); }
+        else if (none) { var ic = el('span', 'width:46px;height:46px;border-radius:50%;border:2px solid #9fb1c7;position:relative;display:block'); ic.appendChild(el('span', 'position:absolute;left:50%;top:50%;width:2px;height:40px;background:#9fb1c7;transform:translate(-50%,-50%) rotate(45deg)')); ph.appendChild(ic); ph.appendChild(el('span', 'font-size:13px;color:#5b6b80;margin-top:8px', 'בלי תוספת')); }
+        else { ph.appendChild(el('span', 'font-size:15px;font-weight:600;color:' + NAVY + ';padding:0 10px;text-align:center', x.name)); }
         card.appendChild(ph);
         card.appendChild(el('div', 'font-size:14px;font-weight:600;line-height:1.35;min-height:38px', x.name));
         card.appendChild(el('div', 'font-size:15px;font-weight:700;margin-top:6px;color:' + (x.price ? BLUE : '#7a8aa0'), x.price ? '+ ' + money(x.price) : 'ללא תוספת'));
