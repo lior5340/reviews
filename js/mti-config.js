@@ -124,7 +124,7 @@
       summary.appendChild(el('div', 'color:#5b6b80;font-size:12px;margin-top:6px', 'הובלה משולמת ישירות למוביל ואינה נגבית באתר.'));
     }
     function draw() { drawTabs(); drawBody(); drawSummary(); }
-    draw(); setTimeout(drawSummary, 300);
+    syncDeps(); draw(); setTimeout(drawSummary, 300);
   }
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', run); } else { run(); }
 })();
