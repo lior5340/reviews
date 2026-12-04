@@ -2,8 +2,8 @@ window.__sqOne=async function(slug){
  const h=new TextDecoder('windows-1255').decode(await (await fetch('/product/'+encodeURIComponent(slug).replace(/%2D/g,'-'))).arrayBuffer());
  const id=(h.match(/itemident":\s*"(\d+)/i)||[])[1];if(!id)return {slug,err:'noid'};
  const pi=await (await fetch('/admin/product_images.asp?itemident='+id)).text();
- const li=[...pi.matchAll(/<li class="dd-item[^>]*data-id="(\d+)"[\s\S]*?<\/li>/g)].find(m=>m[0].includes('class="main"'));if(!li)return {slug,id,err:'nomain'};
- const imgid=li[1];const big=(li[0].match(/href="([^"]+\.(?:jpg|jpeg|png|webp))"/i)||[])[1];if(!big)return {slug,id,err:'nobig'};
+ const imgid=(pi.match(/<li class="dd-item[^>]*data-id="(\d+)"/)||[])[1];if(!imgid)return {slug,id,err:'noimg'};
+ const dd=new DOMParser().parseFromString(h,'text/html');const big=dd.querySelector('#multizoom1')?.getAttribute('src');if(!big)return {slug,id,err:'nobig'};
  const im=new Image();im.src=big+'?r='+Math.random();await im.decode();const w=im.naturalWidth,hh=im.naturalHeight;
  const c=document.createElement('canvas');c.width=w;c.height=hh;const x=c.getContext('2d');x.drawImage(im,0,0);const D=x.getImageData(0,0,w,hh).data;
  const white=(i)=>D[i]>235&&D[i+1]>235&&D[i+2]>235;
