@@ -25,7 +25,7 @@
     });
     function setVal(st, v) { st.s.value = v; if (window.jQuery) { window.jQuery(st.s).trigger('change'); } else { st.s.dispatchEvent(new Event('change', { bubbles: true })); } }
     steps.forEach(function (st, i) { var hasNone = st.opts.some(function (x) { return x.name.indexOf('ללא') === 0; }); if (!hasNone && i) { st.parent = steps[i - 1]; } });
-    function shown(st) { if (!st.parent) { return true; } var pv = st.parent.s.value; var pc = null; st.parent.opts.forEach(function (x) { if (x.o.value === pv) { pc = x; } }); return !!(pc && pc.price); }
+    function shown(st) { if (!st.parent) { return true; } var pv = st.parent.s.value; var pc = null; st.parent.opts.forEach(function (x) { if (x.o.value === pv) { pc = x; } }); if (!(pc && pc.price)) { return false; } if (st.title.indexOf('\u05d2\u05d5\u05d5\u05df') === 0) { return pc.name.indexOf('\u05e4\u05dc\u05e1\u05d8\u05d9\u05e7') !== -1; } return true; }
     function syncDeps() { if (CON && jacOn() && CON.s.value) { setVal(CON, ''); } steps.forEach(function (st) { if (!st.parent) { return; } if (shown(st)) { if (!st.s.value && st.opts.length) { setVal(st, st.opts[0].o.value); } } else if (st.s.value) { setVal(st, ''); } }); }
     var JAC = null, CON = null;
     steps.forEach(function (st) { if (st.title.indexOf('ג\'קוזי') === 0) { JAC = st; } if (st.title.indexOf('קונסטרוקציה') === 0) { CON = st; } });
@@ -44,6 +44,7 @@
     wrap.parentNode.insertBefore(root, wrap);
 
     var cur = 0;
+    function SW(n) { var M = [['\u05e9\u05d7\u05d5\u05e8', '#1b1b1b'], ['\u05dc\u05d1\u05df', '#ffffff'], ['\u05e0\u05d9\u05e7\u05dc \u05de\u05d5\u05d1\u05e8\u05e9', 'linear-gradient(135deg,#b9b9b2,#8e8e86)'], ['\u05e0\u05d9\u05e7\u05dc', 'linear-gradient(135deg,#eef1f4,#a9b0b8)'], ['\u05d6\u05d4\u05d1', 'linear-gradient(135deg,#f3dc8a,#c9a227)'], ['\u05d1\u05e8\u05d5\u05e0\u05d6\u05d4 \u05e2\u05ea\u05d9\u05e7\u05d4', 'linear-gradient(135deg,#c8b27a,#8f7a40)'], ['\u05d1\u05e8\u05d5\u05e0\u05d6\u05d4 \u05d0\u05d3\u05d5\u05de\u05d4', 'linear-gradient(135deg,#d99a78,#9c5a3c)']]; var c = '#c9d6e3'; M.some(function (m) { if (n.indexOf(m[0]) !== -1) { c = m[1]; return true; } return false; }); return c; }
     var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     function spin(d, sel) { if (sel || still || !d.animate) { return; } d.animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }], { duration: 2600, iterations: Infinity }); }
     function chosen(st) { var v = st.s.value; var f = null; st.opts.forEach(function (x) { if (x.o.value === v) { f = x; } }); return f; }
@@ -118,7 +119,7 @@
           var on = dc === x;
           var b = el('button', 'display:flex;align-items:center;margin:0 0 0 10px;background:#fff;border:' + (on ? '2px solid ' + NAVY : '1px solid ' + BD) + ';border-radius:24px;padding:8px 14px 8px 16px;cursor:pointer;font:inherit;color:' + NAVY + ';font-weight:' + (on ? '700' : '500'));
           b.type = 'button';
-          var sw = /שחור/.test(x.name) ? '#1b1b1b' : (/לבן/.test(x.name) ? '#ffffff' : '#c9d6e3');
+          var sw = SW(x.name);
           b.appendChild(el('span', 'width:20px;height:20px;border-radius:50%;margin-left:8px;background:' + sw + ';border:2px solid ' + (on ? NAVY : '#9fb1c7')));
           b.appendChild(el('span', '', x.name + (on ? ' ✓' : '')));
           b.addEventListener('click', function () { pick(d, x); });
